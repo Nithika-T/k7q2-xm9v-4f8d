@@ -351,6 +351,8 @@ function nudgeSong(){
 }
 
 /* ---------- letter view ---------- */
+/* ===== EASY SETTING: typing speed. 1 = current speed. 1.5 = slower, 2 = twice as slow, 0.7 = faster ===== */
+var TYPING_SPEED = 1.5;
 var curPages=[],curIdx=0;
 function setLayout(idx,total){
   var p=$("paper");p.classList.toggle("nogreet",idx>0);p.classList.toggle("nosign",idx<total-1);
@@ -395,7 +397,7 @@ function showPage(L,idx,done){
   if(done)renderActions(L,true);
 }
 function setLetter(L){
-  curPages=paginate(L);showPage(L,curPages.length-1,true);
+  curPages=paginate(L);showPage(L,0,true);   // always start on the first page
 }
 function renderActions(L,done){
   var a=$("actions");a.innerHTML="";
@@ -441,7 +443,7 @@ async function typeLetter(L){
   $("greet").textContent="";$("bodyText").textContent="";$("sign").textContent="";setLayout(0,n);
   var skip=document.createElement("button");skip.className="pill";skip.textContent="skip typing";skip.onclick=function(){runId++;setLetter(L);keySound("ding")};
   $("actions").appendChild(skip);
-  var len=(L.body||"").length, base = len>900?36:len>500?46:56;
+  var len=(L.body||"").length, base = (len>900?36:len>500?46:56) * TYPING_SPEED;
   for(var i=0;i<n;i++){
     curIdx=i;
     if(i>0){
