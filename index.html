@@ -515,7 +515,7 @@ function enterStage(mode){
   var s=$("stage");s.hidden=false;resetEnvelope();floaters();
   $("unlock").hidden=mode!=="code";$("tapline").hidden=mode!=="tap";
   $("seal").classList.toggle("pulse",mode==="tap");
-  $("envCard").textContent=mode==="tap"?"a new letter":"My Viggy Boy!";
+  $("envCard").textContent="My Viggy Boy!";
   if(mode==="code")setTimeout(function(){$("code").focus()},300);
 }
 function firstToOpen(){
