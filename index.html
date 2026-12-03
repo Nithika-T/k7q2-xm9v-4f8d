@@ -441,7 +441,7 @@ async function typeLetter(L){
   $("greet").textContent="";$("bodyText").textContent="";$("sign").textContent="";setLayout(0,n);
   var skip=document.createElement("button");skip.className="pill";skip.textContent="skip typing";skip.onclick=function(){runId++;setLetter(L);keySound("ding")};
   $("actions").appendChild(skip);
-  var len=(L.body||"").length, base = len>900?24:len>500?32:40;
+  var len=(L.body||"").length, base = len>900?36:len>500?46:56;
   for(var i=0;i<n;i++){
     curIdx=i;
     if(i>0){
