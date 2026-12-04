@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Manage letters</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--wine:#6e1a2e;--lace:#8a3a4a;--gold:#c99a4a;--ink:#4d2028;--paper:#fdf9f2;--bg:#f3e6dc;--line:#e0c9bd}
+  *{box-sizing:border-box}
+  body{margin:0;padding:20px 16px 80px;font:16px/1.5 Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg)}
+  main{max-width:640px;margin:0 auto}
+  h1{font-weight:400;font-size:30px;color:var(--wine);margin:6px 0 2px}
+  h2{font-weight:400;font-size:21px;color:var(--wine);margin:0 0 10px}
+  p.sub{margin:0 0 18px;color:var(--lace);font-size:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+  label{display:block;margin:12px 0 4px;font-size:14px;color:var(--wine)}
+  input,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--lace);border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+  textarea{min-height:190px;resize:vertical}
+  textarea.small{min-height:70px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button{padding:11px 18px;border:0;border-radius:999px;background:var(--wine);color:#f6e3c8;font:inherit;font-size:15px;cursor:pointer}
+  button.alt{background:#fff;color:var(--wine);border:1.5px solid var(--lace)}
+  button.gold{background:linear-gradient(180deg,#e6c77f,#c99a4a);color:#4d1422}
+  button.danger{background:#fff;color:#a33b45;border:1.5px solid #d9a0a6}
+  button.sm{padding:7px 13px;font-size:14px}
+  button[disabled]{opacity:.4;pointer-events:none}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .err{color:#a33b45;margin-top:10px;min-height:20px;font-size:15px}
+  .ok{color:#2f7a4b}
+  .item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .item:first-of-type{border-top:0}
+  .item .n{flex:1;min-width:0}
+  .item b{display:block;color:var(--wine);font-weight:600}
+  .item small{display:block;color:var(--lace)}
+  .item .snip{color:#7a5a5f;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#f6d9a8;color:#6a4310;font-size:12px;font-weight:400}
+  .dirty{background:#fff3d6;border:1px solid #e6c77f;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:14px;display:none}
+  textarea.out{min-height:140px;font:12px/1.4 ui-monospace,Menlo,monospace}
+  ol{padding-left:20px;font-size:14px;color:var(--lace)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Manage letters</h1>
+  <p class="sub">Add, edit, reorder or delete letters. Everything happens on this page; nothing is sent anywhere until you upload the new <b>letters.js</b>.</p>
+
+  <section class="card" id="lock">
+    <h2>Unlock</h2>
+    <label for="code">Secret word</label>
+    <input id="code" type="text" autocapitalize="none" autocomplete="off" spellcheck="false">
+    <div class="row"><button id="unlock">Unlock</button></div>
+    <div class="err" id="lockErr" role="status"></div>
+  </section>
+
+  <div id="app" class="hide">
+    <div class="dirty" id="dirty">You have changes that are not saved yet. Scroll down to <b>Save</b> and upload the new letters.js.</div>
+
+    <section class="card" id="listCard">
+      <h2>Letters</h2>
+      <p class="sub" style="margin-bottom:6px">Top = oldest. In his sidebar the newest (bottom here) appears first.</p>
+      <div id="list"></div>
+      <div class="row"><button id="addBtn" class="gold">+ New letter</button></div>
+    </section>
+
+    <section class="card hide" id="editor">
+      <h2 id="edTitle">New letter</h2>
+      <div class="two">
+        <div><label for="title">Title (shown in the list)</label><input id="title" type="text"></div>
+        <div><label for="date">Date</label><input id="date" type="text" placeholder="14 February 2027"></div>
+      </div>
+      <label for="greeting">Greeting</label>
+      <input id="greeting" type="text">
+      <label for="body">The letter (blank lines make paragraphs)</label>
+      <textarea id="body"></textarea>
+      <label for="signoff">Sign-off</label>
+      <textarea id="signoff" class="small"></textarea>
+      <label for="video">Video at the end (optional): YouTube link or ID</label>
+      <input id="video" type="text" placeholder="Leave blank for no video">
+      <div class="row"><button id="edSave">Keep this letter</button><button id="edCancel" class="alt">Cancel</button></div>
+      <div class="err" id="edErr"></div>
+    </section>
+
+    <section class="card" id="settings">
+      <h2>Settings</h2>
+      <label for="hint">Hint above the word box</label>
+      <input id="hint" type="text">
+      <div class="two">
+        <div><label for="songLink">Song (YouTube link or ID)</label><input id="songLink" type="text"></div>
+        <div><label for="songTitle">Song name</label><input id="songTitle" type="text"></div>
+      </div>
+      <label for="newCode">Change the secret word (leave empty to keep it)</label>
+      <input id="newCode" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Only if you want a new word">
+      <p class="sub" style="margin-top:6px">A new word re-locks every letter. Phones that remembered the old word will ask for the new one.</p>
+    </section>
+
+    <section class="card" id="saveCard">
+      <h2>Save</h2>
+      <div class="row">
+        <button id="gen" class="gold">Make the new letters.js</button>
+        <button id="backup" class="alt">Download a readable backup (.txt)</button>
+      </div>
+      <div class="err" id="genErr" role="status"></div>
+      <div id="out" class="hide">
+        <label for="result">Your new letters.js</label>
+        <textarea id="result" class="out" readonly></textarea>
+        <div class="row"><button id="dl">Download letters.js</button><button id="copy" class="alt">Copy</button></div>
+        <ol>
+          <li>In GitHub, open your repository and tap <b>Add file → Upload files</b>.</li>
+          <li>Add the downloaded <b>letters.js</b> (it must keep exactly that name) and tap <b>Commit changes</b>.</li>
+          <li>Wait a minute or two, then open your site in a private tab to check.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="letters.js"></script>
+<script>
+(function(){
+"use strict";
+var D=window.LETTER_DATA, enc=new TextEncoder(), dec=new TextDecoder();
+var $=function(i){return document.getElementById(i)};
+function b64d(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function b64e(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+function norm(s){return String(s).normalize("NFKC").trim().toLowerCase().replace(/\s+/g," ")}
+function ytId(v){v=(v||"").trim();if(!v)return null;var m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);if(m)return m[1];return /^[A-Za-z0-9_-]{11}$/.test(v)?v:null}
+async function deriveKey(code,salt,iter){
+  var base=await crypto.subtle.importKey("raw",enc.encode(norm(code)),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+var S={letters:[],key:null,salt:null,iter:600000,hint:"",songId:"",songTitle:"",dirty:false,editing:-1,confirmDel:-1};
+
+function markDirty(){S.dirty=true;$("dirty").style.display="block"}
+
+/* ---------- unlock ---------- */
+$("unlock").onclick=async function(){
+  var err=$("lockErr");err.textContent="";
+  if(!D||!D.salt){err.textContent="Could not find letters.js next to this page.";return}
+  if(!norm($("code").value)){err.textContent="Type the secret word first.";return}
+  var btn=$("unlock");btn.disabled=true;err.textContent="Unlocking…";
+  try{
+    var salt=b64d(D.salt),iter=D.iter||600000,key=await deriveKey($("code").value,salt,iter),list=[];
+    for(var i=0;i<D.letters.length;i++){
+      var L=D.letters[i],pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(L.iv)},key,b64d(L.data));
+      var p=JSON.parse(dec.decode(pt));
+      list.push({id:L.id,title:p.title||"",date:p.date||"",greeting:p.greeting||"",body:p.body||"",signoff:p.signoff||"",video:p.video||null,_iv:L.iv,_data:L.data,_dirty:false});
+    }
+    S.key=key;S.salt=salt;S.iter=iter;S.letters=list;
+    S.hint=D.hint||"";S.songId=(D.song&&D.song.id)||"";S.songTitle=(D.song&&D.song.title)||"";
+    $("hint").value=S.hint;$("songLink").value=S.songId;$("songTitle").value=S.songTitle;
+    $("lock").classList.add("hide");$("app").classList.remove("hide");err.textContent="";
+    renderList();
+  }catch(e){err.textContent="That word didn't open the letters. Check the spelling.";btn.disabled=false}
+};
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("unlock").click()});
+
+/* ---------- list ---------- */
+function renderList(){
+  var l=$("list");l.innerHTML="";
+  if(!S.letters.length){l.innerHTML='<p class="sub">No letters yet.</p>';return}
+  S.letters.forEach(function(L,i){
+    var row=document.createElement("div");row.className="item";
+    var n=document.createElement("div");n.className="n";
+    var b=document.createElement("b");b.textContent=L.title||"A letter";
+    if(L._new){var g=document.createElement("span");g.className="badge";g.textContent="new";b.appendChild(g)}
+    else if(L._dirty){var g2=document.createElement("span");g2.className="badge";g2.textContent="edited";b.appendChild(g2)}
+    var d=document.createElement("small");d.textContent=L.date||"";
+    var sn=document.createElement("div");sn.className="snip";sn.textContent=(L.body||"").replace(/\s+/g," ").slice(0,70);
+    n.appendChild(b);n.appendChild(d);n.appendChild(sn);
+    var a=document.createElement("div");a.className="acts";
+    function btn(t,cls,fn,dis){var x=document.createElement("button");x.className="sm "+cls;x.textContent=t;if(dis)x.disabled=true;x.onclick=fn;a.appendChild(x)}
+    btn("▲","alt",function(){move(i,-1)},i===0);
+    btn("▼","alt",function(){move(i,1)},i===S.letters.length-1);
+    btn("Edit","alt",function(){openEditor(i)});
+    if(S.confirmDel===i){btn("Really delete?","danger",function(){S.letters.splice(i,1);S.confirmDel=-1;markDirty();renderList()});btn("No","alt",function(){S.confirmDel=-1;renderList()})}
+    else btn("Delete","danger",function(){S.confirmDel=i;renderList()});
+    row.appendChild(n);row.appendChild(a);l.appendChild(row);
+  });
+}
+function move(i,dir){var j=i+dir;if(j<0||j>=S.letters.length)return;var t=S.letters[i];S.letters[i]=S.letters[j];S.letters[j]=t;markDirty();renderList()}
+
+/* ---------- editor ---------- */
+function openEditor(i){
+  S.editing=i;var L=i>=0?S.letters[i]:{title:"Letter "+(S.letters.length+1),date:"",greeting:"My Dear Sensodyne!",body:"",signoff:"Love,\nYour Delulu",video:null};
+  $("edTitle").textContent=i>=0?"Edit letter":"New letter";
+  $("title").value=L.title;$("date").value=L.date;$("greeting").value=L.greeting;$("body").value=L.body;$("signoff").value=L.signoff;$("video").value=L.video||"";
+  $("edErr").textContent="";$("editor").classList.remove("hide");$("editor").scrollIntoView({behavior:"smooth"});
+}
+$("addBtn").onclick=function(){openEditor(-1)};
+$("edCancel").onclick=function(){$("editor").classList.add("hide")};
+$("edSave").onclick=function(){
+  var err=$("edErr");err.textContent="";
+  if(!$("body").value.trim()){err.textContent="The letter is empty.";return}
+  var vraw=$("video").value.trim(),vid=ytId(vraw);
+  if(vraw&&!vid){err.textContent="That doesn't look like a YouTube link.";return}
+  var f={title:$("title").value.trim()||"A letter",date:$("date").value.trim(),greeting:$("greeting").value,
+    body:$("body").value.replace(/\r\n/g,"\n").trim(),signoff:$("signoff").value.replace(/\r\n/g,"\n"),video:vid};
+  if(S.editing>=0){var L=S.letters[S.editing];Object.assign(L,f);L._dirty=true}
+  else S.letters.push(Object.assign({id:"l"+Date.now().toString(36),_new:true,_dirty:true},f));
+  $("editor").classList.add("hide");markDirty();renderList();
+};
+
+/* ---------- save ---------- */
+function esc(s){return JSON.stringify(String(s))}
+$("gen").onclick=async function(){
+  var err=$("genErr");err.className="err";err.textContent="";$("out").classList.add("hide");
+  var btn=$("gen");btn.disabled=true;
+  try{
+    var sid=ytId($("songLink").value),sraw=$("songLink").value.trim();
+    if(sraw&&!sid)throw new Error("The song doesn't look like a YouTube link.");
+    var key=S.key,salt=S.salt,reall=false,nc=$("newCode").value;
+    if(norm(nc)){salt=crypto.getRandomValues(new Uint8Array(16));key=await deriveKey(nc,salt,S.iter);reall=true}
+    var lines=[];
+    for(var i=0;i<S.letters.length;i++){
+      var L=S.letters[i],iv=L._iv,data=L._data;
+      if(L._dirty||reall){
+        var ivb=crypto.getRandomValues(new Uint8Array(12));
+        var payload={title:L.title,date:L.date,greeting:L.greeting,body:L.body,signoff:L.signoff,video:L.video||null};
+        var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:ivb},key,enc.encode(JSON.stringify(payload)));
+        iv=b64e(ivb);data=b64e(ct);
+      }
+      lines.push('    { id: '+esc(L.id)+', iv: "'+iv+'", data: "'+data+'" }');
+    }
+    var out='// Your letters, locked. Do not edit the encrypted lines.\n'+
+      '// To change, add, reorder or delete letters, open manage.html on your site.\n'+
+      'window.LETTER_DATA = {\n  v: 1,\n  salt: "'+b64e(salt)+'",\n  iter: '+S.iter+',\n'+
+      '  hint: '+esc($("hint").value)+',\n'+
+      '  song: { id: '+esc(sid||"")+', title: '+esc($("songTitle").value)+' },\n'+
+      '  letters: [\n'+lines.join(',\n')+(lines.length?',':'')+'\n  ]\n};\n';
+    $("result").value=out;$("out").classList.remove("hide");
+    err.className="err ok";err.textContent="Ready. "+(reall?"All letters were re-locked with the new word. ":"")+"Download it and upload it to GitHub.";
+    $("out").scrollIntoView({behavior:"smooth"});
+  }catch(e){err.textContent=e.message||"Something went wrong."}
+  btn.disabled=false;
+};
+$("dl").onclick=function(){
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("result").value],{type:"text/javascript"}));
+  a.download="letters.js";document.body.appendChild(a);a.click();a.remove();
+};
+$("copy").onclick=function(){
+  var t=$("result");t.select();t.setSelectionRange(0,9999999);
+  (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand("copy")});
+  $("copy").textContent="Copied ♥";setTimeout(function(){$("copy").textContent="Copy"},1800);
+};
+$("backup").onclick=function(){
+  var t=S.letters.map(function(L){return "=== "+L.title+(L.date?"  ("+L.date+")":"")+" ===\n\n"+L.greeting+"\n\n"+L.body+"\n\n"+L.signoff+(L.video?"\n\n[video: https://youtu.be/"+L.video+"]":"")}).join("\n\n\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));
+  a.download="my-letters-backup.txt";document.body.appendChild(a);a.click();a.remove();
+};
+})();
+</script>
+</body>
+</html>
